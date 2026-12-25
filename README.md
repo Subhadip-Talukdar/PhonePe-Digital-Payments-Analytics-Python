@@ -1,4 +1,4 @@
-# PhonePe Digital Payments Analysis (2018 Q1 – 2026 Q2)
+# PhonePe Digital Payments Analytics (2018 Q1 – 2026 Q2)
 
 **Tools & Libraries:** Python (`pandas`, `numpy`, `plotly`, `scipy`) · Google Colab & Kaggle
 
