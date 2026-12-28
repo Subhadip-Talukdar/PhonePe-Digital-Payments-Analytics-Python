@@ -134,70 +134,72 @@ Interactive visualizations were generated using **Plotly Express** (`template='p
 
 * **Events & Seasonality:** Zoomed-in **COVID-19 Impact** line chart (2019 Q1 – 2021 Q4) and **Average Share of Annual Value by Quarter** (2021–2025).
 
-## 7. Data-Validation Tests
+## 7. Data-Validation & Statistical Tests
+
+### A. Data-Validation Tests
 
 All 4 automated reconciliation and integrity checks passed:
 
-| \# | Test | Result | Status | 
-| ----- | ----- | ----- | ----- | 
-| 1 | Row counts match expected dataset profile | All 9 tables match (`3,671` / `26,616` / …) | **PASS** | 
-| 2 | District sum (`map_trans`) = State total (`agg_trans`) by count | 1,224 state-quarters checked, **0 mismatches** | **PASS** | 
-| 3 | No negative transaction counts or amounts | **0 rows** | **PASS** | 
-| 4 | No missing quarter gaps per state from first appearance | **0 states** with gaps | **PASS** | 
+| # | Test | Result | Status |
+| --- | --- | --- | --- |
+| 1 | Row counts match expected dataset profile | All 9 tables match (`3,671` / `26,616` / …) | **PASS** |
+| 2 | District sum (`map_trans`) = State total (`agg_trans`) by count | 1,224 state-quarters checked, **0 mismatches** | **PASS** |
+| 3 | No negative transaction counts or amounts | **0 rows** | **PASS** |
+| 4 | No missing quarter gaps per state from first appearance | **0 states** with gaps | **PASS** |
+
+### B. Statistical Hypothesis Tests
+
+Executed in Python using `scipy.stats` on the cleaned dataset:
+
+| # | Test | Key Metric / Result | p-value | Conclusion |
+| --- | --- | --- | --- | --- |
+| 1 | **Mann-Whitney U Test** — North-East vs. Rest of India (2024 → 2025 YoY %) | NE Median: **29.2%** vs. Rest Median: **18.7%** | `6.21e-06` | **Reject H₀** — NE grows significantly faster |
+| 2 | **One-Way ANOVA** — Quarterly Seasonality (2021–2025 avg. share of annual value) | Q1: **21.6%**, Q2: **24.0%**, Q3: **25.8%**, Q4: **28.6%** | `9.28e-06` | **Reject H₀** — Significant quarterly seasonality |
+| 3 | **Spearman Correlation** — ATV vs. Users per Merchant (2025) | `rho = 0.28` | `0.09` | **No significant relationship** |
+| 4 | **Log-Linear Trend Regression** — Quarterly Value (2018–2025) | `R² = 0.919`, Implied Annual Growth: **91.4%** | — | Strong exponential growth fit |
 
 ## 8. Key Findings
 
 ### 1. Explosive Growth & CAGR
 
-* **Transaction Value:** Grew from **₹1.6 Lakh Crore (2018)** to **₹155.4 Lakh Crore (2025)** — a **91.8% CAGR** over 7 full years. H1 2026 (Q1 + Q2) alone reached **\~₹88.9 Lakh Crore** (Q1: ₹43.45L Cr, Q2: ₹45.50L Cr).
-
-* **Transaction Count:** Grew from **\~1.1 billion (2018)** to **\~128.5 billion (2025)** (\~97% CAGR), driven by widespread everyday UPI adoption.
+* **Transaction Value:** Grew from **₹1.6 Lakh Crore (2018)** to **₹155.4 Lakh Crore (2025)** — a **91.8% CAGR** over 7 full years. A log-linear trend regression across 2018–2025 confirms a strong exponential fit (**R² = 0.919**, implied annual growth rate of **91.4%**). H1 2026 (Q1 + Q2) alone reached **~₹88.9 Lakh Crore** (Q1: ₹43.45L Cr, Q2: ₹45.50L Cr).
+* **Transaction Count:** Grew from **~1.1 billion (2018)** to **~128.5 billion (2025)** (~97% CAGR), driven by widespread everyday UPI adoption.
 
 ### 2. Shift Toward Merchant (Retail) Payments
 
 * **Retail (merchant)** payments became the dominant share, rising from **49.3% (2018)** to **61.9% (2025)** and **63.2% (2026 H1)**.
-
 * **P2P** share steadily declined from **47.3% (2018)** to **32.0% (2025)** and **31.2% (2026 H1)**.
-
 * **Utility** peaked during the pandemic at **14.9% (2021)** (lockdown bill payments) before normalizing to **6.0% (2025)** and **5.5% (2026 H1)**.
 
 ### 3. Geographic Dominance & Fastest-Growing States
 
 * **Top 5 States by Value (2025):** Maharashtra (**₹18.25L Cr**), Karnataka (**₹17.95L Cr**), Telangana (**₹16.92L Cr**), Andhra Pradesh (**₹15.26L Cr**), and Uttar Pradesh (**₹13.57L Cr**).
-
 * **Top Districts & Concentration (2025):** The **top 10 districts** account for **18.1%** of India's total transaction value. **Bengaluru Urban** leads by a wide margin (**₹7.92L Cr**), followed by **Pune** (**₹3.62L Cr**), **Rangareddy** (**₹3.50L Cr**), **Medchal Malkajgiri** (**₹3.12L Cr**), and **Jaipur** (**₹2.67L Cr**).
-
-* **Fastest-Growing States (2024 → 2025 YoY):** Growth is concentrated in the North-East and island UTs — **Meghalaya (+42.8%)**, **Manipur (+39.6%)**, **Lakshadweep (+34.5%)**, **Assam (+30.7%)**, and **Arunachal Pradesh (+30.2%)**. Large mature markets such as **Rajasthan (+13.0%)** and **Tamil Nadu (+15.6%)** grew more modestly.
+* **Fastest-Growing States (2024 → 2025 YoY):** Growth is concentrated in the North-East and island UTs — **Meghalaya (+42.8%)**, **Manipur (+39.6%)**, **Lakshadweep (+34.5%)**, **Assam (+30.7%)**, and **Arunachal Pradesh (+30.2%)**. Large mature markets such as **Rajasthan (+13.0%)** and **Tamil Nadu (+15.6%)** grew more modestly. A **Mann-Whitney U test** confirms the North-East grows significantly faster than the rest of India (**median 29.2% vs. 18.7%**, `p = 6.21e-06`).
 
 ### 4. Average Transaction Value (ATV) Trends
 
 * **National Trend:** Quarterly ATV rose from **₹1,232 (2018 Q1)** to a peak of **₹1,907 (2020 Q3)**, then steadily declined to **₹1,189 (2025 Q4)** and **₹1,177 (2026 Q2)** — signaling a shift from occasional high-value transfers to frequent small-ticket daily purchases.
-
 * **By State (2025):** Higher-ticket transactions are concentrated in North-Eastern states, border UTs, and select southern markets — led by **Manipur (₹1,719)**, **Ladakh (₹1,690)**, **Nagaland (₹1,479)**, **Andhra Pradesh (₹1,451)**, and **Mizoram (₹1,396)**.
 
 ### 5. Users vs. Merchants & Onboarding Gaps
 
-* As of **2026 Q2**, India has **\~711.7M registered users** and **\~50.7M registered merchants** (\~14 users per merchant nationally).
-
+* As of **2026 Q2**, India has **~711.7M registered users** and **~50.7M registered merchants** (~14 users per merchant nationally).
 * The highest **users-per-merchant ratios** (largest onboarding gaps) are in **Ladakh (93.8)**, **Lakshadweep (49.2)**, **Sikkim (42.5)**, **Andaman & Nicobar Islands (38.1)**, and **Meghalaya (37.7)**, making them prime targets for QR and offline merchant acquisition.
+* **ATV vs. Merchant Density:** A **Spearman correlation** between 2025 ATV and `users_per_merchant` shows no statistically significant relationship (`rho = 0.28`, `p = 0.09`), indicating that merchant onboarding gaps are not simply driven by higher or lower ticket sizes.
 
 ### 6. COVID-19 Impact & Quarterly Seasonality
 
 * **COVID-19 Effect:** Transaction value flattened briefly between **2020 Q1 (₹2.70L Cr)** and **2020 Q2 (₹2.65L Cr)** during the initial lockdown, then surged **+47.5% in 2020 Q3 (₹3.91L Cr)** and **+38.3% in 2020 Q4 (₹5.40L Cr)** as digital payments accelerated.
-
-* **Quarterly Seasonality (2021–2025 avg.):** Value consistently climbs through the calendar year, with **Q4 carrying \~28.6%** of annual value compared to **Q1 at \~21.6%** (Q2: \~24.0%, Q3: \~25.8%), reflecting both festive-season spending and underlying growth momentum.
+* **Quarterly Seasonality (2021–2025 avg.):** Value consistently climbs through the calendar year, with **Q4 carrying ~28.6%** of annual value compared to **Q1 at ~21.6%** (Q2: ~24.0%, Q3: ~25.8%). A **one-way ANOVA** confirms this seasonality is statistically significant (`p = 9.28e-06`), reflecting both festive-season spending and underlying growth momentum.
 
 ## 9. Recommendations
 
-1. **Prioritize Merchant Onboarding in Under-Served Regions:** Focus QR deployment and merchant acquisition in **Ladakh**, **Lakshadweep**, **Sikkim**, **Andaman & Nicobar Islands**, and the **North-East**, where users outnumber merchants by 25–94 to 1.
-
-2. **Capture North-East Growth Momentum:** Pair regional-language campaigns with offline merchant incentives in high-growth states like **Meghalaya**, **Manipur**, **Assam**, and **Arunachal Pradesh**.
-
+1. **Prioritize Merchant Onboarding in Under-Served Regions:** Focus QR deployment and merchant acquisition in **Ladakh**, **Lakshadweep**, **Sikkim**, **Andaman & Nicobar Islands**, and the **North-East**, where users outnumber merchants by 25–94 to 1 — independent of ticket size (`Spearman p = 0.09`).
+2. **Capture North-East Growth Momentum:** Pair regional-language campaigns with offline merchant incentives in the North-East (statistically faster YoY growth at **29.2% median vs. 18.7%**, `p = 6.21e-06`), led by **Meghalaya**, **Manipur**, **Assam**, and **Arunachal Pradesh**.
 3. **Monetize Small-Ticket Retail Volume:** With Retail at 63%+ share and ATV under ₹1,200, prioritize high-frequency merchant products (soundboxes, UPI credit, micro-lending).
-
 4. **Defend High-Value Metro Hubs:** **Bengaluru Urban**, **Pune**, and the **Hyderabad/Rangareddy/Medchal** belt drive disproportionate value—invest in retention and value-added analytics/credit tools for these merchants.
-
-5. **Scale for Q4 Festive Peaks:** Prepare infrastructure, liquidity, and promotional budgets for Q4 (\~28.6% of annual value).
+5. **Scale for Confirmed Q4 Festive Peaks:** Because quarterly seasonality is statistically significant (`ANOVA p = 9.28e-06`), align infrastructure capacity, liquidity planning, and promotional budgets around **Q4 (~28.6% of annual value)**.
 
 ## 10. Deliverables & Outputs
 
